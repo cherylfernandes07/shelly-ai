@@ -95,11 +95,44 @@ If you're evaluating Shelly AI as a technical foundation for a company, here's w
 
 ## For Developers
 
+### Setting up a virtual environment (venv)
+
+A virtual environment keeps your project's Python dependencies isolated from your system Python and other projects. Always use one — it prevents version conflicts and keeps your environment reproducible.
+
+```bash
+# Step 1: Create a virtual environment in a folder called .venv
+python3 -m venv .venv
+
+# Step 2: Activate it
+# On Mac/Linux:
+source .venv/bin/activate
+# On Windows:
+.venv\Scripts\activate
+
+# Your terminal prompt will change to show (.venv) — that means it's active.
+
+# Step 3: Install dependencies into the venv (not your global Python)
+pip install -r requirements.txt
+
+# Step 4: When you're done working, deactivate it
+deactivate
+```
+
+> **Tip:** Add `.venv/` to your `.gitignore` so you never accidentally commit it. It belongs on your machine, not in the repo.
+
+```bash
+echo ".venv/" >> .gitignore
+```
+
+---
+
 **Getting started (Travel Planner):**
 
 ```bash
 git clone https://github.com/cherylfernandes07/travel-planner-a2a
 cd travel-planner-a2a
+python3 -m venv .venv
+source .venv/bin/activate        # activate your venv first
 cp .env.example .env.local
 # Add your GROQ_API_KEY, CLERK keys, NEON_DATABASE_URL, REDIS_URL
 pip install -r requirements.txt
@@ -165,4 +198,4 @@ This is an active personal project. If you're building something similar and wan
 
 ---
 
-*Built by [Cheryl Fernandes](https://github.com/cherylfernandes07) · WatsNext Labs*
+*Built by [Cheryl Fernandes](https://github.com/cherylfernandes07) · Nirvaan Labs*
