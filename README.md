@@ -165,4 +165,4 @@ This is an active personal project. If you're building something similar and wan
 
 ---
 
-*Built by [Cheryl Fernandes](https://github.com/cherylfernandes07) · Nirvaan Labs*
+*Built by [Cheryl Fernandes](https://github.com/cherylfernandes07) · WatsNext Labs*
