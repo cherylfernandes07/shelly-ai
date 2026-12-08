@@ -1,0 +1,156 @@
+# =============================================================================
+# pyproject.toml — Python Package Configuration
+# =============================================================================
+#
+# WHAT THIS FILE DOES:
+# This file is what makes shelly-ai an installable Python package.
+# Without it, you can only use the shell code if it's in the same folder
+# as your app. With it, any app can install it with one pip command:
+#
+#   pip install git+https://github.com/cherylfernandes07/shelly-ai.git
+#
+# WHY pyproject.toml (not setup.py):
+# pyproject.toml is the modern Python standard (PEP 517/518) for packaging.
+# setup.py is the old way — most new projects use pyproject.toml.
+#
+# BUILD SYSTEM:
+# We use "hatchling" as the build backend. It's lightweight, modern,
+# and requires minimal configuration compared to setuptools.
+# =============================================================================
+
+[build-system]
+# hatchling is the tool that actually builds the package
+# requires = what to install before building
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+
+# =============================================================================
+# PROJECT METADATA
+# This is what shows up on PyPI if you ever publish it publicly.
+# For now it's just used by pip when installing from GitHub.
+# =============================================================================
+
+[project]
+name = "shelly-ai"
+version = "0.1.0"
+description = "A reusable AI application shell — guardrails, tracing, evals, and LLM abstraction"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+
+# These are the people/orgs who maintain the package
+authors = [
+  { name = "Cheryl Fernandes", email = "" }  # add your email here
+]
+
+# Keywords help people find it if you publish to PyPI later
+keywords = ["ai", "agents", "llm", "guardrails", "tracing", "shell"]
+
+# Classifiers are standardized labels PyPI uses to categorize packages
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+
+# =============================================================================
+# DEPENDENCIES
+# These are installed automatically when someone does `pip install shelly-ai`.
+# They should match what's in requirements.txt.
+#
+# Note the version ranges:
+#   ">=1.40.0"  means "at least this version" (flexible, recommended)
+#   "==1.40.0"  means "exactly this version" (too strict for a library)
+# =============================================================================
+
+dependencies = [
+  "litellm>=1.40.0",
+  "langfuse>=2.0.0",
+  "structlog>=24.0.0",
+  "guardrails-ai>=0.5.0",
+  "instructor>=1.0.0",
+  "pydantic>=2.0.0",
+  "fastapi>=0.110.0",
+  "uvicorn>=0.29.0",
+  "python-dotenv>=1.0.0",
+  "httpx>=0.27.0",
+]
+
+
+# =============================================================================
+# OPTIONAL DEPENDENCIES
+# Groups of extras someone can install if they need them.
+# Install with: pip install shelly-ai[dev]
+# =============================================================================
+
+[project.optional-dependencies]
+
+# Dev tools — linting, formatting, testing
+dev = [
+  "ruff>=0.4.0",       # fast Python linter + formatter
+  "pytest>=8.0.0",     # test runner
+  "pytest-asyncio>=0.23.0",  # async test support
+]
+
+# Eval tools — for running prompt quality tests
+evals = [
+  "promptfoo",         # installed via npm, listed here for reference
+]
+
+
+# =============================================================================
+# PROJECT URLS
+# Shows up on PyPI as sidebar links if you ever publish.
+# =============================================================================
+
+[project.urls]
+Homepage = "https://github.com/cherylfernandes07/shelly-ai"
+Repository = "https://github.com/cherylfernandes07/shelly-ai"
+"Bug Tracker" = "https://github.com/cherylfernandes07/shelly-ai/issues"
+
+
+# =============================================================================
+# HATCHLING BUILD CONFIGURATION
+# Tells hatchling which files to include in the package.
+# We want the shell/ folder and nothing else (not tests, not docs).
+# =============================================================================
+
+[tool.hatch.build.targets.wheel]
+packages = ["shell"]
+
+
+# =============================================================================
+# RUFF — Linter + Formatter
+# Ruff replaces flake8, black, and isort in one fast tool.
+# Run with: ruff check . && ruff format .
+# =============================================================================
+
+[tool.ruff]
+line-length = 100          # max line length before ruff flags it
+target-version = "py311"   # minimum Python version to target
+
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle errors
+  "W",   # pycodestyle warnings
+  "F",   # pyflakes (unused imports, undefined names)
+  "I",   # isort (import order)
+]
+ignore = [
+  "E501",  # line too long — we handle this with line-length above
+]
+
+
+# =============================================================================
+# PYTEST — Test Runner Configuration
+# Tests live in the tests/ folder.
+# Run with: pytest
+# =============================================================================
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"      # automatically handle async test functions
+testpaths = ["tests"]      # where to look for tests
