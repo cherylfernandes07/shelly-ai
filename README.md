@@ -283,6 +283,44 @@ This is an active personal project. If you're building something similar and wan
 
 ---
 
+## FAQ
+
+**Can I use my own model?**
+Yes. Shelly AI uses LiteLLM under the hood, which supports 100+ models — OpenAI, Anthropic, Groq, Gemini, Mistral, and self-hosted models via Ollama. You switch models by changing one environment variable in your `.env` file. No code changes required.
+
+```
+LLM_MODEL=openai/gpt-4o          # OpenAI
+LLM_MODEL=anthropic/claude-3-5-sonnet  # Anthropic
+LLM_MODEL=groq/llama-3.1-8b-instant   # Groq (default)
+LLM_MODEL=ollama/llama3            # Self-hosted via Ollama
+```
+
+**How do I measure my prompts?**
+Shelly AI integrates with Promptfoo for prompt evals. Write test cases in a YAML file — a question, an expected answer, and a pass/fail rule. Run `promptfoo eval` and get a report showing which prompts pass, which fail, and by how much. Test cases live in the `evals/` folder.
+
+**Where do I see the tracing results?**
+In the Langfuse dashboard at [langfuse.com](https://langfuse.com) — free to sign up. Every agent call, every span, and every error shows up in real time. Filter by user, by trace ID, or by time range. If a user reports a bad response, find their exact session and see every step the agent took.
+
+**Can I use it to build a personal agent?**
+Yes — that's the end goal. A personal agent is a regular app on the shell with one extra ingredient: user context. The shell handles the infrastructure. You add a user preferences table to your database and pass it into the system prompt. Same guardrails, same tracing, same logging — the agent answers differently because it knows who is asking.
+
+**Does it work with FastAPI?**
+Yes. The shell's async functions drop straight into FastAPI route handlers with no adaptation needed. See the `main.py` example in the [Building a new app](#building-a-new-app-with-shelly-ai) section above.
+
+**What if I only want one part of the shell — just tracing, or just guardrails?**
+Import only what you need. Each module is independent:
+
+```python
+from shell.tracing import create_trace    # just tracing
+from shell.guardrails import validate_input  # just guardrails
+from shell.llm import llm_call_async     # just LLM abstraction
+```
+
+**Is this production-ready?**
+The shell is early stage (v0.1.0) and actively in development. The Travel Planner running on it is live in production. Use it for your own projects, contribute improvements, and expect the API to evolve. Not recommended for high-stakes enterprise workloads yet.
+
+---
+
 ## Related
 
 - [travel-planner-a2a](https://github.com/cherylfernandes07/travel-planner-a2a) — the first app running on this shell
@@ -290,4 +328,4 @@ This is an active personal project. If you're building something similar and wan
 
 ---
 
-*Built by [Cheryl Fernandes](https://github.com/cherylfernandes07) · Nirvaan Labs*
+*Built by [Cheryl Fernandes](https://github.com/cherylfernandes07)*
