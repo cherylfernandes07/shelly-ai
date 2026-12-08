@@ -1,3 +1,5 @@
+from dotenv import load_dotenv
+load_dotenv()  # loads your .env file into os.environ
 import os
 from langfuse import Langfuse
 from functools import wraps

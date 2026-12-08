@@ -31,7 +31,6 @@ __pycache__/
 .env.development
 .env.production
 .env.staging
-.env*
 *.env
 
 # -----------------------------------------------------------------------------
