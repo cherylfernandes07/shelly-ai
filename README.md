@@ -126,33 +126,126 @@ echo ".venv/" >> .gitignore
 
 ---
 
-**Getting started (Travel Planner):**
+### Building a new app with Shelly AI
+
+Shelly AI lives entirely in your backend. Your frontend (React/Next.js) calls your FastAPI endpoints as normal — it never touches the shell directly. Here's the full picture:
+
+```
+my-app/
+├── frontend/        ← your React/Next.js app (you build this)
+├── backend/         ← your FastAPI app (you build this)
+│   ├── main.py      ← your routes and business logic
+│   ├── agents/      ← your agent functions
+│   └── .env         ← your API keys
+└── shelly-ai        ← installed as a package (pip install)
+```
+
+**Step 1 — Scaffold your backend**
+
+```bash
+mkdir my-app && cd my-app
+mkdir backend frontend
+cd backend
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install fastapi uvicorn python-dotenv
+pip install git+https://github.com/cherylfernandes07/shelly-ai.git
+```
+
+**Step 2 — Create your `.env`**
+
+```
+LLM_MODEL=groq/llama-3.1-8b-instant
+GROQ_API_KEY=your-key-here
+LANGFUSE_PUBLIC_KEY=your-key-here
+LANGFUSE_SECRET_KEY=your-key-here
+LANGFUSE_HOST=https://cloud.langfuse.com
+```
+
+**Step 3 — Create `main.py` and hook in the shell**
+
+This is the minimal wiring. Everything inside the route handler is your business logic — the shell wraps around it.
+
+```python
+from dotenv import load_dotenv
+load_dotenv()
+
+from fastapi import FastAPI
+from shell.logging import configure_logging, get_logger, set_trace_id
+from shell.tracing import create_trace
+from shell.guardrails import validate_input
+from shell.llm import llm_call_async, build_messages
+
+# Shell setup — one line, runs once at startup
+configure_logging(app_name="my-app")
+log = get_logger("main")
+app = FastAPI()
+
+@app.post("/ask")
+async def ask(question: str):
+    # 1. GUARDRAILS — validate before the LLM ever sees the input
+    guard = validate_input(question, app_name="my-app")
+    if not guard:
+        return {"error": guard.reason}
+
+    # 2. TRACING — start a trace so every step is recorded in Langfuse
+    trace, trace_id = create_trace("ask", metadata={"question": question})
+    set_trace_id(trace_id)
+    log.info("Request received", question=question)
+
+    # 3. YOUR BUSINESS LOGIC — this is entirely yours
+    messages = build_messages(
+        system_prompt="You are a helpful assistant.",
+        user_message=question
+    )
+    response = await llm_call_async(messages)
+
+    return {"answer": response, "trace_id": trace_id}
+```
+
+**Step 4 — Scaffold your React frontend**
+
+```bash
+cd ../frontend
+npx create-next-app@latest . --typescript --tailwind
+```
+
+Then call your FastAPI endpoint from the frontend like any REST API — Shelly AI is invisible to the frontend.
+
+**Step 5 — Start the backend and test it**
+
+```bash
+cd ../backend
+uvicorn main:app --reload
+curl -X POST "http://localhost:8000/ask?question=Hello"
+```
+
+---
+
+**Where does your business logic go?**
+
+Everything inside the route handler is yours to own:
+- What system prompt to use
+- What tools or agents to call
+- What data to fetch from your database
+- What to return to the user
+
+Shelly AI wraps around it — before (guardrails) and during (tracing, logging). It never dictates what your app does, only how safely and observably it does it.
+
+---
+
+**Getting started (Travel Planner — existing app):**
 
 ```bash
 git clone https://github.com/cherylfernandes07/travel-planner-a2a
 cd travel-planner-a2a
 python3 -m venv .venv
-source .venv/bin/activate        # activate your venv first
+source .venv/bin/activate
 cp .env.example .env.local
-# Add your GROQ_API_KEY, CLERK keys, NEON_DATABASE_URL, REDIS_URL
+# Add your GROQ_API_KEY, CLERK keys, NEON_DATABASE_URL, REDIS_URL, LANGFUSE keys
 pip install -r requirements.txt
+pip install git+https://github.com/cherylfernandes07/shelly-ai.git
 uvicorn main:app --reload
-```
-
-**Shell layer (coming soon):**
-
-The `shell/` package will be installable as a standalone module:
-
-```bash
-pip install shelly-ai  # planned
-```
-
-Each app will import from it:
-
-```python
-from shell.tracing import init_tracer
-from shell.guardrails import validate_input
-from shell.llm import llm_client  # LiteLLM wrapper
 ```
 
 **Running evals:**
@@ -180,14 +273,13 @@ This is an active personal project. If you're building something similar and wan
 
 ## Roadmap
 
-- [ ] Extract shell layer into standalone `shell/` package
-- [ ] Add Langfuse tracing to Travel Planner
+- [x] Extract shell layer into standalone installable package
+- [x] Add Langfuse tracing to Travel Planner
 - [ ] Write golden eval dataset (20 test cases)
 - [ ] Add GitHub Actions CI
-- [ ] Swap Groq calls to LiteLLM
 - [ ] Add personalization layer to Travel Planner (PALE-ready)
 - [ ] Launch DeskMate on the shell
-- [ ] Publish `pip install shelly-ai`
+- [ ] Publish to PyPI (`pip install shelly-ai`)
 
 ---
 
