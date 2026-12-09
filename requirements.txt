@@ -17,7 +17,7 @@ litellm>=1.40.0
 # Langfuse records every agent call, span, and error so you can debug
 # and measure quality in the Langfuse dashboard.
 # -----------------------------------------------------------------------------
-langfuse>=2.0.0
+langfuse>=2.0.0,<3.0.0
 
 # -----------------------------------------------------------------------------
 # Shell: Structured Logging
