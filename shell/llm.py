@@ -52,13 +52,21 @@ litellm.set_verbose = os.environ.get("LLM_VERBOSE", "false").lower() == "true"
 
 
 # -----------------------------------------------------------------------------
+# Only send temperature when the caller set it. Some providers (e.g. current
+# Claude models) return a 400 for any non-default temperature.
+# -----------------------------------------------------------------------------
+def _sampling_kwargs(temperature: Optional[float]) -> dict:
+    return {} if temperature is None else {"temperature": temperature}
+
+
+# -----------------------------------------------------------------------------
 # SYNCHRONOUS CALL
 # Use this when you don't need streaming and just want the full response back.
 # -----------------------------------------------------------------------------
 def llm_call(
     messages: list[dict],
     model: Optional[str] = None,
-    temperature: float = 0.7,
+    temperature: Optional[float] = None,
     max_tokens: int = 1024,
 ) -> str:
     """
@@ -70,9 +78,11 @@ def llm_call(
         model:       Override the default model for this specific call.
                      e.g. "openai/gpt-4o" or "anthropic/claude-3-5-sonnet"
                      Leave as None to use the LLM_MODEL env variable.
-        temperature: 0.0 = deterministic (same input → same output, good for evals)
-                     1.0 = creative (more varied responses)
-                     0.7 = balanced default
+        temperature: None (default) = don't send it; use the provider's default.
+                     Some models (e.g. current Claude models) reject any
+                     non-default temperature with a 400, so only set this
+                     for models that accept it.
+                     0.0 = deterministic (good for evals), 1.0 = creative
         max_tokens:  Maximum length of the response. 1024 ≈ ~750 words.
 
     Returns:
@@ -87,7 +97,7 @@ def llm_call(
     response = completion(
         model=model or DEFAULT_MODEL,
         messages=messages,
-        temperature=temperature,
+        **_sampling_kwargs(temperature),
         max_tokens=max_tokens,
     )
 
@@ -104,7 +114,7 @@ def llm_call(
 async def llm_call_async(
     messages: list[dict],
     model: Optional[str] = None,
-    temperature: float = 0.7,
+    temperature: Optional[float] = None,
     max_tokens: int = 1024,
 ) -> str:
     """
@@ -123,7 +133,7 @@ async def llm_call_async(
     response = await acompletion(
         model=model or DEFAULT_MODEL,
         messages=messages,
-        temperature=temperature,
+        **_sampling_kwargs(temperature),
         max_tokens=max_tokens,
     )
 
@@ -139,7 +149,7 @@ async def llm_call_async(
 async def llm_call_stream(
     messages: list[dict],
     model: Optional[str] = None,
-    temperature: float = 0.7,
+    temperature: Optional[float] = None,
     max_tokens: int = 1024,
 ):
     """
@@ -157,7 +167,7 @@ async def llm_call_stream(
     response = await acompletion(
         model=model or DEFAULT_MODEL,
         messages=messages,
-        temperature=temperature,
+        **_sampling_kwargs(temperature),
         max_tokens=max_tokens,
         stream=True,  # tells LiteLLM to stream the response
     )
