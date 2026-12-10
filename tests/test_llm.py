@@ -1,4 +1,6 @@
 import asyncio
+import logging
+import os
 from types import SimpleNamespace
 
 import shell.llm as llm
@@ -30,3 +32,12 @@ def test_temperature_sent_when_set(monkeypatch):
     monkeypatch.setattr(llm, "acompletion", fake_acompletion)
     asyncio.run(llm.llm_call_async([{"role": "user", "content": "hi"}], temperature=0.2))
     assert seen["temperature"] == 0.2
+
+
+def test_litellm_info_logs_quiet_by_default(monkeypatch):
+    # shell.llm sets this at import; per-call INFO logs are filtered out
+    # unless LITELLM_LOG asks for them.
+    if os.environ.get("LITELLM_LOG"):
+        return
+    assert not logging.getLogger("LiteLLM").isEnabledFor(logging.INFO)
+    assert logging.getLogger("LiteLLM").isEnabledFor(logging.WARNING)

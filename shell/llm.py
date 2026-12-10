@@ -26,6 +26,7 @@
 # =============================================================================
 
 import os
+import logging
 import litellm
 from litellm import completion, acompletion
 from typing import Optional
@@ -49,6 +50,14 @@ DEFAULT_MODEL = os.environ.get("LLM_MODEL", "groq/llama-3.1-8b-instant")
 # Turn on LiteLLM's built-in logging so you can see every call in the terminal
 # during development. Set to False in production (Langfuse handles that).
 litellm.set_verbose = os.environ.get("LLM_VERBOSE", "false").lower() == "true"
+
+# LiteLLM logs every call at INFO ("LiteLLM completion() model=..."), which
+# floods production logs. Default its logger to WARNING so only problems show.
+# Set LITELLM_LOG=INFO (or DEBUG) to see per-call logs while debugging.
+_litellm_level = getattr(
+    logging, os.environ.get("LITELLM_LOG", "WARNING").upper(), logging.WARNING
+)
+logging.getLogger("LiteLLM").setLevel(_litellm_level)
 
 
 # -----------------------------------------------------------------------------
