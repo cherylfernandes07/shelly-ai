@@ -159,7 +159,7 @@ LLM_MODEL=groq/llama-3.1-8b-instant
 GROQ_API_KEY=your-key-here
 LANGFUSE_PUBLIC_KEY=your-key-here
 LANGFUSE_SECRET_KEY=your-key-here
-LANGFUSE_HOST=https://cloud.langfuse.com
+LANGFUSE_BASE_URL=https://cloud.langfuse.com  # or https://us.cloud.langfuse.com (LANGFUSE_HOST also works)
 ```
 
 **Step 3 — Create `main.py` and hook in the shell**

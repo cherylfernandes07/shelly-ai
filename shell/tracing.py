@@ -15,10 +15,29 @@ import uuid
 # We initialize one client here and reuse it everywhere.
 # The keys come from your .env file — never hardcode them.
 # ---------------------------------------------------------------------------
+DEFAULT_LANGFUSE_HOST = "https://cloud.langfuse.com"
+
+
+def langfuse_host() -> str:
+    """
+    Which Langfuse server to send traces to.
+
+    Reads LANGFUSE_BASE_URL first (the name Langfuse's settings page shows),
+    then LANGFUSE_HOST (the older name, still used by the Langfuse v2 SDK),
+    then falls back to Langfuse Cloud. Set the right one for your region,
+    e.g. https://us.cloud.langfuse.com, or traces won't show up.
+    """
+    return (
+        os.environ.get("LANGFUSE_BASE_URL")
+        or os.environ.get("LANGFUSE_HOST")
+        or DEFAULT_LANGFUSE_HOST
+    )
+
+
 langfuse = Langfuse(
     public_key=os.environ.get("LANGFUSE_PUBLIC_KEY"),
     secret_key=os.environ.get("LANGFUSE_SECRET_KEY"),
-    host=os.environ.get("LANGFUSE_HOST", "https://cloud.langfuse.com"),
+    host=langfuse_host(),
 )
 
 
